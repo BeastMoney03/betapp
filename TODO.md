@@ -1,0 +1,1 @@
+- [ ] Update tabBarStyle in app/main/(tabs)/_layout.tsx to make the tab bar floating with bottom margin and rounded corners.

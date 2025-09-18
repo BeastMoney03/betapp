@@ -1,109 +1,382 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
-import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Tabs } from 'expo-router';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import Feather from '@expo/vector-icons/Feather';
-import AntDesign from '@expo/vector-icons/AntDesign';
+// app/(tabs)/profile.tsx
+import { AuthContext } from "@/contexts/AuthContext";
+import { supabase } from "@/utils/supabase";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { useContext, useEffect, useState } from "react";
+import { ActivityIndicator, Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
-export default function Tab() {
-    const user = {
-    name: "Martin Lopez",
-    email: "martin@email.com",
-    balance: "$1,250.00"};
+type Profile = {
+  id: string;
+  email: string | null;
+  name: string | null;
+  username: string | null;
+  bio?: string | null;
+  location?: string | null;
+  phone?: string | null;
+  gender?: "Male" | "Female" | null;
+};
+
+export default function ProfileScreen() {
+
+  const { user, updateProfile } = useContext(AuthContext); // ⬅️ usamos updateProfile del Auth
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  // Datos actuales (vista)
+  const [profile, setProfile] = useState<Profile | null>(null);
+
+  // Datos editables (modal)
+  const [editVisible, setEditVisible] = useState(false);
+  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [bio, setBio] = useState("");
+  const [location, setLocation] = useState("");
+  const [phone, setPhone] = useState("");
+  const [gender, setGender] = useState<"Male" | "Female">("Male");
+
+  // Cargar perfil
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user?.id) return;
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+      if (error) {
+        console.error(error);
+        Alert.alert("Error", "No se pudo cargar tu perfil.");
+      } else {
+        const p = data as Profile;
+        setProfile(p);
+        setName(p?.name ?? "");
+        setUsername(p?.username ?? "");
+        setBio(p?.bio ?? "");
+        setLocation(p?.location ?? "");
+        setPhone(p?.phone ?? "");
+        setGender((p?.gender as any) ?? "Male");
+      }
+      setLoading(false);
+    };
+    fetchProfile();
+  }, [user?.id]);
+
+  const openEdit = () => setEditVisible(true);
+
+  const saveChanges = async () => {
+    if (!user?.id) return;
+    try {
+      setSaving(true);
+      const payload = { name, username, bio, location, phone, gender };
+      // ⬇️ ahora actualiza vía AuthContext
+      await updateProfile(payload);
+      // reflejar en UI local
+      setProfile(prev => prev ? { ...prev, ...payload } as Profile : prev);
+      setEditVisible(false);
+      Alert.alert("Listo", "Perfil actualizado.");
+    } catch (e: any) {
+      console.error(e);
+      Alert.alert("Error", e?.message ?? "No se pudo guardar.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <View style={styles.iconWrapper}>
-        <AntDesign name="user" size={90} color="#2d4691" />
+    <ScrollView contentContainerStyle={styles.container}>
+      {/* Avatar */}
+      <View style={styles.avatarWrap}>
+        <FontAwesome name="user-circle-o" size={110} color="#B2D3C2" />
       </View>
 
-      <View style={styles.infoBox}>
-        <Text style={styles.label}>Name</Text>
-        <Text style={styles.value}>{user.name}</Text>
-      </View>
+      {/* Username */}
+      <Text style={styles.usernameText}>
+        {profile?.username ? `@${profile.username}` : "@user"}
+      </Text>
 
-      <View style={styles.infoBox}>
-        <Text style={styles.label}>Email</Text>
-        <Text style={styles.value}>{user.email}</Text>
-      </View>
+      {/* Nombre */}
+      <Text style={styles.nameText}>
+        {profile?.name ?? ""}
+      </Text>
 
-      <View style={[styles.infoBox, styles.balanceBox]}>
-        <Text style={styles.label}>Balance</Text>
-        <Text style={styles.balance}>{user.balance}</Text>
-      </View>
-
-      <TouchableOpacity style={styles.buttonEdit}>
-        <Text style={styles.buttonText}>Edit Profile</Text>
+      {/* Botón Editar */}
+      <TouchableOpacity style={styles.editBtn} onPress={openEdit} activeOpacity={0.9}>
+        <Text style={styles.editBtnText}>Editar datos personales</Text>
       </TouchableOpacity>
-    </View>
+
+      {/* Modal de edición */}
+      <Modal animationType="slide" transparent visible={editVisible} onRequestClose={() => setEditVisible(false)}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Editar perfil</Text>
+
+            {/* Name */}
+            <View style={styles.field}>
+              <Text style={styles.label}>Name</Text>
+              <TextInput
+                style={styles.input}
+                value={name}
+                onChangeText={setName}
+                placeholder="Your name"
+                placeholderTextColor="#aaa"
+              />
+            </View>
+
+            {/* Username */}
+            <View style={styles.field}>
+              <Text style={styles.label}>Username</Text>
+              <TextInput
+                style={styles.input}
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+                placeholder="yourusername"
+                placeholderTextColor="#aaa"
+              />
+            </View>
+
+            {/* Bio */}
+            <View style={styles.field}>
+              <Text style={styles.label}>Bio</Text>
+              <TextInput
+                style={[styles.input, styles.inputMultiline]}
+                value={bio}
+                onChangeText={setBio}
+                placeholder="A little about you"
+                placeholderTextColor="#aaa"
+                multiline
+                numberOfLines={3}
+              />
+            </View>
+
+            {/* Location */}
+            <View style={styles.field}>
+              <Text style={styles.label}>Location</Text>
+              <TextInput
+                style={styles.input}
+                value={location}
+                onChangeText={setLocation}
+                placeholder="City, Country"
+                placeholderTextColor="#aaa"
+              />
+            </View>
+
+            {/* Phone */}
+            <View style={styles.field}>
+              <Text style={styles.label}>Phone</Text>
+              <TextInput
+                style={styles.input}
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                placeholder="+57 300 000 0000"
+                placeholderTextColor="#aaa"
+              />
+            </View>
+
+            {/* Gender (2 opciones) */}
+            <View style={styles.field}>
+              <Text style={styles.label}>Gender</Text>
+              <View style={styles.genderRow}>
+                <TouchableOpacity
+                  style={[styles.genderChip, gender === "Male" && styles.genderChipActive]}
+                  onPress={() => setGender("Male")}
+                >
+                  <Text style={[styles.genderText, gender === "Male" && styles.genderTextActive]}>Male</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.genderChip, gender === "Female" && styles.genderChipActive]}
+                  onPress={() => setGender("Female")}
+                >
+                  <Text style={[styles.genderText, gender === "Female" && styles.genderTextActive]}>Female</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Botones */}
+            <View style={styles.actionsRow}>
+              <TouchableOpacity style={styles.cancelBtn} onPress={() => setEditVisible(false)} disabled={saving}>
+                <Text style={styles.cancelText}>Cancelar</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={[styles.saveBtn, saving && { opacity: 0.6 }]} onPress={saveChanges} disabled={saving}>
+                {saving ? <ActivityIndicator /> : <Text style={styles.saveText}>Guardar</Text>}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8F9FA',
-    alignItems: 'center',
-    paddingTop: 60,
+  container:{ 
+    paddingTop: 40, 
+    paddingBottom: 60, 
+    alignItems: "center", 
+    backgroundColor: "#151E3D", 
+    minHeight: "100%" 
   },
-  iconWrapper: {
-    backgroundColor: '#B2D3C2',
-    borderRadius: 60,
-    padding: 18,
-    marginBottom: 30,
-    elevation: 4,
-    shadowColor: '#2d4691',
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+
+  center:{ 
+    flex: 1, 
+    alignItems: "center", 
+    justifyContent: "center", 
+    backgroundColor: "#151E3D" 
   },
-  infoBox: {
-    width: '80%',
-    backgroundColor: '#fff',
-    borderRadius: 18,
-    padding: 18,
-    marginBottom: 18,
-    alignItems: 'flex-start',
-    elevation: 2,
-    shadowColor: '#2d4691',
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 1 },
+
+  avatarWrap:{ 
+    marginTop: 10, 
+    marginBottom: 10, 
+    alignItems: "center", 
+    justifyContent: "center" 
   },
-  label: {
-    color: '#7a7a7a',
-    fontSize: 14,
-    marginBottom: 4,
-    fontWeight: '600',
+
+  usernameText:{ 
+    color: "#B2D3C2", 
+    fontSize: 20, 
+    fontWeight: "600", 
+    marginTop: 8 
   },
-  value: {
-    color: '#2d4691',
-    fontSize: 18,
-    fontWeight: 'bold',
+
+  nameText:{ 
+    color: "#eee", 
+    fontSize: 16, 
+    marginTop: 4, 
+    opacity: 0.9 
   },
-  balanceBox: {
-    backgroundColor: '#B2D3C2',
-    borderWidth: 2,
-    borderColor: '#2d4691',
+
+  editBtn:{ 
+    marginTop: 20, 
+    backgroundColor: "#241e34", 
+    paddingVertical: 12, 
+    paddingHorizontal: 18, 
+    borderRadius: 14, 
+    borderWidth: 1, 
+    borderColor: "#B2D3C2" 
   },
-  balance: {
-    color: '#151E3D',
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginTop: 2,
+
+  editBtnText:{ 
+    color: "#B2D3C2", 
+    fontSize: 14, 
+    fontWeight: "600" 
   },
-  buttonEdit: {
-    marginTop: 30,
-    backgroundColor: '#2d4691',
-    borderRadius: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 40,
-    alignItems: 'center',
-    elevation: 2,
+
+  modalOverlay:{ 
+    flex: 1, 
+    backgroundColor: "rgba(0,0,0,0.4)", 
+    padding: 16, 
+    justifyContent: "center" 
   },
-  buttonText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
+
+  modalCard:{ 
+    backgroundColor: "#1b1740", 
+    borderRadius: 16, 
+    padding: 16, 
+    borderWidth: 1, 
+    borderColor: "#363159" 
   },
-})
+
+  modalTitle:{ 
+    color: "#fff", 
+    fontSize: 18, 
+    fontWeight: "700", 
+    marginBottom: 10 
+  },
+
+  field:{ 
+    marginTop: 10 
+  },
+
+  label:{ 
+    color: "#B2D3C2", 
+    fontSize: 12, 
+    marginBottom: 6 
+  },
+
+  input:{ 
+    backgroundColor: "#241e34", 
+    borderRadius: 10, 
+    paddingHorizontal: 12, 
+    paddingVertical: 10, 
+    color: "#fff", 
+    borderWidth: 1, 
+    borderColor: "#3a3553" 
+  },
+
+  inputMultiline:{ 
+    textAlignVertical: "top" 
+  },
+
+  genderRow:{ 
+    flexDirection: "row", 
+    gap: 10 
+  },
+
+  genderChip:{ 
+    paddingVertical: 8, 
+    paddingHorizontal: 14, 
+    borderRadius: 999, 
+    borderWidth: 1, 
+    borderColor: "#3a3553", 
+    backgroundColor: "#241e34" 
+  },
+
+  genderChipActive:{ 
+    borderColor: "#B2D3C2", 
+    backgroundColor: "#2b2544" 
+  },
+
+  genderText:{ 
+    color: "#bbb", 
+    fontSize: 12, 
+    fontWeight: "600" 
+  },
+
+  genderTextActive:{ 
+    color: "#B2D3C2" 
+  },
+
+  actionsRow:{ 
+    flexDirection: "row", 
+    justifyContent: "flex-end", 
+    gap: 10, 
+    marginTop: 18 
+  },
+
+  cancelBtn:{ 
+    paddingVertical: 10, 
+    paddingHorizontal: 16, 
+    borderRadius: 10, 
+    backgroundColor: "#2a2647", 
+    borderWidth: 1, 
+    borderColor: "#3a3553" 
+  },
+
+  cancelText:{ 
+    color: "#ddd", 
+    fontWeight: "600" 
+  },
+
+  saveBtn:{ 
+    paddingVertical: 10, 
+    paddingHorizontal: 16, 
+    borderRadius: 10, 
+    backgroundColor: "#191533ff" 
+  },
+
+  saveText:{ 
+    color: "#fff", 
+    fontWeight: "700" 
+  },
+});
