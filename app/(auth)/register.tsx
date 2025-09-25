@@ -1,6 +1,4 @@
-// register.tsx
 import { AuthContext } from '@/contexts/AuthContext';
-import { FontAwesome5 } from '@expo/vector-icons';
 import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -8,33 +6,50 @@ import { useContext, useState } from 'react';
 import { ActivityIndicator, Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 export default function App() {
+
+  // Navigation
   const router = useRouter();
   const { register, isLoading } = useContext(AuthContext);
 
+  // States for input field
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [accepted, setAccepted] = useState(false);
 
+  // Helper: inline error (red text)
+  const allFilled = !!name && !!username && !!email && !!password && !!confirm;
+  const passwordsMatch = password === confirm;
+  const canSubmit = allFilled && passwordsMatch && accepted && !isLoading;
+
+  let formError = '';
+  if (!allFilled) formError = '';
+  else if (!passwordsMatch) formError = 'Passwords do not match.';
+  else if (!accepted) formError = 'Please accept the Terms and Conditions.';
+
+  // Function to handle sign up
   const handleSignUp = async () => {
+    if (!canSubmit) return; // safety: button ya viene desactivado
     try {
-      if (!name || !username || !email || !password) {
-        Alert.alert("Campos vacíos", "Ingresa nombre, usuario, email y contraseña.");
-        return;
-      }
       await register({ name, username, email, password });
-      Alert.alert("¡Cuenta creada!", "Tu perfil fue guardado.");
+      Alert.alert("Account created!", "Your profile has been saved.");
       router.navigate('../login');
     } catch (err: any) {
-      Alert.alert("No se pudo registrar", err?.message ?? "Intenta de nuevo.");
+      // Error real del backend -> alert
+      Alert.alert("Could not register", err?.message ?? "Please try again.");
     }
   };
 
   return (
-    <LinearGradient colors={['#16132eff', '#020205ff']} style={styles.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+    <LinearGradient colors={['#242841ff', '#08080fff']} 
+        style={styles.gradient} 
+        start={{ x: 0, y: 0 }} 
+        end={{ x: 1, y: 1 }}>
       <View style={styles.container}>
 
+        {/* Logo */}
         <Image source={require('../../assets/images/logo.png')} style={styles.logo} />
 
         {/* Name */}
@@ -47,6 +62,7 @@ export default function App() {
             autoCapitalize="words"
             value={name}
             onChangeText={setName}
+            returnKeyType="next"
           />
         </View>
 
@@ -60,6 +76,7 @@ export default function App() {
             autoCapitalize="none"
             value={username}
             onChangeText={setUsername}
+            returnKeyType="next"
           />
         </View>
 
@@ -74,6 +91,7 @@ export default function App() {
             autoCapitalize="none"
             value={email}
             onChangeText={setEmail}
+            returnKeyType="next"
           />
         </View>
 
@@ -87,33 +105,72 @@ export default function App() {
             secureTextEntry
             value={password}
             onChangeText={setPassword}
+            returnKeyType="next"
           />
         </View>
 
-        {/* Checkbox visual (no bloquea) */}
+        {/* Confirm Password */}
+        <View style={styles.inputContainer}>
+          <Feather name="lock" size={15} color="#ccc" />
+          <TextInput
+            style={styles.textInput}
+            placeholder=" Confirm password"
+            placeholderTextColor="#ccc"
+            secureTextEntry
+            value={confirm}
+            onChangeText={setConfirm}
+            returnKeyType="done"
+            onSubmitEditing={handleSignUp}
+          />
+        </View>
+
+        {/* Inline error helper (red text) */}
+        {!!formError && (
+          <Text style={styles.errorText} accessibilityLiveRegion="polite">
+            {formError}
+          </Text>
+        )}
+
+        {/* Checkbox de términos: ahora sí bloquea el botón si no está aceptado */}
         <TouchableOpacity
           style={styles.termsRow}
-          onPress={() => setAccepted(!accepted)}
-          activeOpacity={0.8}
+          onPress={() => {}}
+          activeOpacity={1}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: accepted }}
         >
-          <View style={[styles.checkboxBox, accepted && styles.checkboxBoxChecked]}>
-            {accepted && <Feather name="check" size={14} color="#0f0" />}
-          </View>
+          <TouchableOpacity
+            onPress={() => setAccepted(!accepted)}
+            style={[styles.checkboxBox, accepted && styles.checkboxBoxChecked]}
+            activeOpacity={0.8}
+          >
+            {accepted && <Feather name="check" size={14} color="rgba(94, 255, 234, 1)" />}
+          </TouchableOpacity>
           <Text style={styles.termsLabel}>ACCEPT TERMS AND CONDITIONS</Text>
         </TouchableOpacity>
 
+        {/* Sign Up Button */}
         <TouchableOpacity
-          style={[styles.buttonLogin, isLoading && { opacity: 0.6 }]}
-          onPress={handleSignUp}
-          disabled={isLoading}
-        >
-          {isLoading ? <ActivityIndicator /> : <Text style={styles.textB}>Sign Up</Text>}
+            style={[styles.buttonLogin, (!canSubmit) && { opacity: 0.6 }]}
+            onPress={handleSignUp}
+            disabled={!canSubmit}
+          >
+            <LinearGradient
+              colors={['#181629a2', '#2a2e4788']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+            {isLoading ? (
+              <ActivityIndicator color="#ccc" />
+            ) : (
+              <Text style={styles.textB}>Sign Up</Text>
+            )}
         </TouchableOpacity>
-
+        
+        {/* Back to Login Link */}
         <TouchableOpacity onPress={() => router.navigate('/login')}>
-                  <Text style={styles.signUpText}>Back to login</Text>
+          <Text style={styles.signUpText}>Back to login</Text>
         </TouchableOpacity>
 
       </View>
@@ -128,25 +185,26 @@ const styles = StyleSheet.create({
   container:{ 
     flex: 1, 
     alignItems: "center", 
-    paddingTop: 160 
+    paddingTop: 140 
   },
 
   logo:{ 
     width: 200, 
     height: 200, 
-    borderRadius: 
-    20 
+    borderRadius: 20 
   },
 
   inputContainer:{ 
     flexDirection: 'row', 
     alignItems: 'center', 
-    backgroundColor: '#232647c9', 
-    borderRadius: 20, 
-    height: 40, 
+    backgroundColor: '#282c4b46', 
+    borderRadius: 50, 
+    height: 45,
     width: '75%', 
     marginTop: 10, 
-    paddingHorizontal: 10 
+    paddingHorizontal: 10,
+    borderWidth: 0.6,
+    borderColor: '#ccc',
   },
 
   textInput:{ 
@@ -156,6 +214,14 @@ const styles = StyleSheet.create({
     borderWidth: 0, 
     textAlign: 'left', 
     fontSize: 16 
+  },
+
+  errorText: {
+    width: '75%',
+    color: '#ff6b6b',
+    marginTop: 6,
+    fontSize: 12,
+    textAlign: 'left',
   },
 
   termsRow:{ 
@@ -171,7 +237,7 @@ const styles = StyleSheet.create({
     height:18, 
     borderRadius:4, 
     borderWidth:1, 
-    borderColor:'#6c6a86', 
+    borderColor:'#6c6a86c2', 
     backgroundColor:'transparent', 
     alignItems:'center', 
     justifyContent:'center' 
@@ -179,7 +245,7 @@ const styles = StyleSheet.create({
 
   checkboxBoxChecked:{ 
     backgroundColor:'#1d1c33', 
-    borderColor:'#8e89ff' 
+    borderColor:'#abbdf0ff' 
   },
 
   termsLabel:{ 
@@ -189,23 +255,26 @@ const styles = StyleSheet.create({
   },
 
   buttonLogin:{ 
-    marginTop:20, 
-    width:'60%', 
-    borderRadius:30, 
-    height:45, 
-    alignItems:'center', 
-    justifyContent:'center', 
-    backgroundColor:'#191533ff' 
+    marginTop: 20, 
+    width: '60%', 
+    borderRadius: 30,
+    overflow: 'hidden', 
+    height: 45, 
+    alignItems: 'center', 
+    justifyContent: 'center', 
+    backgroundColor: 'rgba(44, 42, 77, 0.8)',
+    borderWidth: 0.6,
+    borderColor: '#ccc',
   },
 
   textB:{ 
-    color:'white', 
-    textAlign:'center', 
-    fontSize:20, 
-    fontWeight:'bold' 
+    color: '#ccc', 
+    textAlign: 'center', 
+    fontSize: 20, 
+    fontWeight: 'bold'
   },
 
-    arrowContainer:{ 
+  arrowContainer:{ 
     position: 'absolute', 
     top: 40, 
     left: 20, 
@@ -217,6 +286,8 @@ const styles = StyleSheet.create({
     color: '#ccc', 
     marginTop: 16, 
     fontSize: 12,
+    top: 10,
+    textDecorationLine: 'underline',
   }
-
+  
 });

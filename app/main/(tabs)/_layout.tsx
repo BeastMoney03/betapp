@@ -1,54 +1,41 @@
-import AntDesign from '@expo/vector-icons/AntDesign';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import Octicons from '@expo/vector-icons/Octicons';
+import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import { router, Tabs } from 'expo-router';
-import { View } from 'react-native';
+import Entypo from '@expo/vector-icons/Entypo';
 
 export default function TabLayout() {
   return ( 
     <Tabs screenOptions={{
-    tabBarActiveTintColor: '#eee',
-    tabBarInactiveTintColor: '#7a7a7aff',
+    tabBarActiveTintColor: '#cfcfcfff',
+    tabBarInactiveTintColor: '#6d6f7ab2',
     tabBarStyle: {
       position: 'absolute',
-      backgroundColor: '#241e34',
+      backgroundColor: '#1a1d33ff',
       justifyContent: 'space-between',
       bottom: 15,
       marginHorizontal: 20,
       borderRadius: 30,
       height: 55,
+      borderTopWidth: 0,
     },
 
     tabBarIconStyle: {
       marginTop: 8,
     },
-    
-      headerStyle: {
-      backgroundColor: '#151E3D',
-      borderBottomWidth: 2,
-      borderBottomColor: '#eee',
-      },
-
-      headerTintColor: '#B2D3C2',
-      headerRight: (props) => {return <View
-      style={{flexDirection: 'row', alignItems: 'center'}}>
-        <AntDesign name="bell" size={24} color="#B2D3C2" style={{marginRight: 15}}/>
-        <AntDesign name="logout" size={24} color="#B2D3C2" style={{marginRight: 15}} onPress={() => router.dismissAll()}/>
-      </View> },
-      headerShown: false
+  
+    headerShown: false
   }}>
       <Tabs.Screen
         name="home"
         options={{
           title: '',
-          tabBarIcon: ({ color }) => <FontAwesome size={28} name="home" color={color} />,
+          tabBarIcon: ({ color }) => <Entypo size={28} name="home" color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: '',
-          tabBarIcon: ({ color }) => <FontAwesome size={28} name="user" color={color} />,
+          tabBarIcon: ({ color }) => <FontAwesome5 size={26} name="user-alt" color={color} />,
         }}
       />
     </Tabs>

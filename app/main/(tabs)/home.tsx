@@ -44,10 +44,6 @@ export default function Tab() {
           </View>
         </View>
       </ScrollView>
-      <TouchableOpacity style={styles.myBetsButton}>
-        <AntDesign name="profile" size={20} color="#fff" />
-        <Text style={styles.myBetsText}>My Bets</Text>
-      </TouchableOpacity>
     </View>
   );
 }
@@ -55,11 +51,12 @@ export default function Tab() {
 const styles = StyleSheet.create({
     container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#eeeeeeff',
     alignItems: 'center',
-    paddingTop: 40,
+    paddingTop: 100,
     paddingHorizontal: 10,
   },
+
   title: {
     fontSize: 28,
     fontWeight: 'bold',
@@ -67,16 +64,19 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     textAlign: 'center',
   },
+
   subtitle: {
     fontSize: 16,
     color: '#7a7a7a',
     marginBottom: 18,
     textAlign: 'center',
   },
+
   matchesContainer: {
     alignItems: 'center',
     paddingBottom: 30,
   },
+
   matchBox: {
     backgroundColor: '#fff',
     borderRadius: 18,
@@ -89,26 +89,31 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 1 },
   },
+
   teamsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 6,
   },
+
   teamText: {
     fontSize: 18,
     color: '#2d4691',
     fontWeight: 'bold',
     marginLeft: 10,
   },
+
   matchTime: {
     fontSize: 14,
     color: '#7a7a7a',
     marginBottom: 10,
   },
+
   betRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+
   betButton: {
     backgroundColor: '#B2D3C2',
     borderRadius: 14,
@@ -116,11 +121,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     marginHorizontal: 4,
   },
+
   betText: {
     color: '#2d4691',
     fontWeight: 'bold',
     fontSize: 15,
   },
+  
   myBetsButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -133,6 +140,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     elevation: 2,
   },
+
   myBetsText: {
     color: '#fff',
     fontSize: 16,

@@ -1,18 +1,20 @@
-import AntDesign from '@expo/vector-icons/AntDesign';
 import { useRouter } from "expo-router";
 import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert, ActivityIndicator } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Feather from '@expo/vector-icons/Feather';
 import { useContext, useState } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
-import {FontAwesome5} from '@expo/vector-icons';
 
 export default function ResetPassword() {
+
+  // Navigation
   const router = useRouter();
   const { resetPassword, isLoading } = useContext(AuthContext);
 
+  // State for email input
   const [email, setEmail] = useState('');
 
+  // Function to handle sending reset link
   const handleSend = async () => {
     try {
       if (!email) {
@@ -31,22 +33,23 @@ export default function ResetPassword() {
   };
 
   return (
+
     <LinearGradient
-      colors={['#16132eff', '#020205ff']}
+      colors={['#242841ff', '#08080fff']}
       style={styles.gradient}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
     >
+
       <View style={styles.container}>
+
+        {/* Logo */}
         <Image
           source={require('../../assets/images/logo.png')}
           style={styles.logo}
         />
 
-        <TouchableOpacity style={styles.arrowContainer} onPress={() => router.dismissAll()}>
-          <FontAwesome5 name="leftArrow" size={28} color="white" />
-        </TouchableOpacity>
-
+        {/* Email Input */}
         <View style={styles.inputContainer}>
           <Feather name="mail" size={15} color="#ccc" />
           <TextInput
@@ -60,16 +63,28 @@ export default function ResetPassword() {
           />
         </View>
 
+        {/* Send Button */}
         <TouchableOpacity
-          style={[styles.buttonLogin, isLoading && { opacity: 0.6 }]}
-          onPress={handleSend}
-          disabled={isLoading}
-        >
-          {isLoading ? <ActivityIndicator /> : <Text style={styles.textB}>Send</Text>}
+            style={[styles.buttonLogin, isLoading && { opacity: 0.6 }]}
+            onPress={handleSend}
+            disabled={isLoading}
+          >
+            <LinearGradient
+              colors={['#181629a2', '#2a2e4788']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+            {isLoading ? (
+              <ActivityIndicator color="#ccc" />
+            ) : (
+              <Text style={styles.textB}>Sing Up</Text>
+            )}
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => router.navigate('/register')}>
-                  <Text style={styles.signUpText}>You don't have an account? Sign Up</Text>
+        {/* Back to Login Link */}
+        <TouchableOpacity onPress={() => router.navigate('/login')}>
+          <Text style={styles.signUpText}>Back to login</Text>
         </TouchableOpacity>
 
       </View>
@@ -85,7 +100,7 @@ const styles = StyleSheet.create({
   container:{ 
     flex: 1, 
     alignItems: "center", 
-    paddingTop: 160 
+    paddingTop: 140 
   },
 
   textInput:{ 
@@ -106,30 +121,41 @@ const styles = StyleSheet.create({
   inputContainer:{ 
     flexDirection: 'row', 
     alignItems: 'center', 
-    backgroundColor: '#1d1c338e', borderRadius: 20, height: 40, width: '75%', marginTop: 10, paddingHorizontal: 10 },
+    backgroundColor: '#282c4b46', 
+    borderRadius: 50, 
+    height: 45, 
+    width: '75%', 
+    marginTop: 10, 
+    paddingHorizontal: 10,
+    borderWidth: 0.6,
+    borderColor: '#ccc',
+  },
+
   inputIcon:{ 
     width: 24, 
     height: 24, 
     marginRight: 8, 
-    tintColor: '#fff' 
+    tintColor: '#ccc' 
   },
 
   buttonLogin:{ 
     marginTop: 20, 
     width: '60%', 
-    borderRadius: 20, 
+    borderRadius: 30,
     overflow: 'hidden', 
-    height: 40, 
+    height: 45, 
     alignItems: 'center', 
     justifyContent: 'center', 
-    backgroundColor: '#191533ff' 
+    backgroundColor: 'rgba(44, 42, 77, 0.8)',
+    borderWidth: 0.6,
+    borderColor: '#ccc',
   },
 
   textB:{ 
-    color: 'white', 
+    color: '#ccc', 
     textAlign: 'center', 
     fontSize: 20, 
-    fontWeight: 'bold' 
+    fontWeight: 'bold'
   },
 
   arrowContainer:{ 
@@ -141,9 +167,10 @@ const styles = StyleSheet.create({
   },
 
   signUpText:{ 
-    color: '#B2D3C2', 
+    color: '#ccc', 
     marginTop: 16, 
     fontSize: 12, 
-    textDecorationLine: 'underline' 
+    textDecorationLine: 'underline',
+    top: 10
   }
 });

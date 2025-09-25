@@ -4,42 +4,67 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useContext, useState } from 'react';
-import { ActivityIndicator, Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 export default function App(){
 
+  // States for email and password inputs
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // Inline form error (red helper text)
+  const [formError, setFormError] = useState('');
 
+  // Context for authentication
   const { login, isLoading } = useContext(AuthContext);
   const router = useRouter();
   
+  // Function to handle login
   const handleLogin = async () => {
+    // show inline error instead of Alert if fields are empty
+    if (!email || !password) {
+      setFormError('Please fill in email and password.');
+      return;
+    }
     try {
-      if (!email || !password) {
-        Alert.alert("Please enter both email and password.");
-        return;
-      }
+      setFormError('');
       await login(email, password);
       router.navigate('/main/home');
     } catch (err: any) {
-      Alert.alert("Error", err?.message ?? "Could not log in. Please try again.");
+      // Keep alert for real auth errors from backend
+      const msg = err?.message ?? 'Could not log in. Please try again.';
+      setFormError(msg); // optionally also show inline
     }
   };
 
+  // Clear inline error as user types
+  const onChangeEmail = (val: string) => {
+    setEmail(val);
+    if (formError && val && password) setFormError('');
+  };
+  const onChangePassword = (val: string) => {
+    setPassword(val);
+    if (formError && email && val) setFormError('');
+  };
+
   return (
+
+    // Background gradient
     <LinearGradient
-      colors={['#202047ff', '#080716ff']}
+      colors={['#242841ff', '#08080fff']}
       style={styles.gradient}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
     >
+
       <View style = {styles.container}>
+
+        {/* App Logo */}
         <Image
           source={require('../../assets/images/logo.png')}
           style={styles.logo}
         />
 
+        {/* Email Input */}
         <View style={styles.inputContainer}>
           <Feather name="mail" size={15} color="#ccc" />
           <TextInput
@@ -49,10 +74,12 @@ export default function App(){
             autoCapitalize="none"
             keyboardType="email-address"
             value={email}
-            onChangeText={setEmail}
+            onChangeText={onChangeEmail}
+            returnKeyType="next"
           />
         </View>
 
+        {/* Password Input */}
         <View style={styles.inputContainer}>
           <Feather name="lock" size={15} color="#ccc" />
           <TextInput
@@ -61,18 +88,39 @@ export default function App(){
             placeholderTextColor="#ccc"
             secureTextEntry
             value={password}
-            onChangeText={setPassword}
+            onChangeText={onChangePassword}
+            returnKeyType="done"
+            onSubmitEditing={handleLogin}
           />
         </View>
 
+        {/* Inline error helper (red text) */}
+        {!!formError && (
+          <Text style={styles.errorText} accessibilityLiveRegion="polite">
+            {formError}
+          </Text>
+        )}
+
+        {/* Login Button */}
         <TouchableOpacity
           style={[styles.buttonLogin, isLoading && { opacity: 0.6 }]}
           onPress={handleLogin}
           disabled={isLoading}
         >
-          {isLoading ? <ActivityIndicator /> : <Text style={styles.textB}>Login</Text>}
+          <LinearGradient
+            colors={['#181629a2', '#2a2e4788']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFillObject}
+          />
+          {isLoading ? (
+            <ActivityIndicator color="#ccc" />
+          ) : (
+            <Text style={styles.textB}>Login</Text>
+          )}
         </TouchableOpacity>
 
+        {/* Forgot Password Link */}
         <View style={{ width: '60%', alignItems: 'flex-end' }}>
           <TouchableOpacity onPress={() => router.navigate('/reset')}>
             <Text style={styles.forgotText}>Forgot Password?</Text>
@@ -81,18 +129,20 @@ export default function App(){
 
         <Text style={styles.orText}>or</Text>
 
+        {/* Social Media Login Options */}
         <View style={styles.socialContainer}>
           <TouchableOpacity style={styles.socialCircle}>
-            <Feather name="facebook" size={24} color="#ccc" />
+            <FontAwesome name="facebook" size={24} color="#ccc" />
           </TouchableOpacity>
           <TouchableOpacity style={styles.socialCircle}>
             <FontAwesome name="instagram" size={24} color="#ccc" />
           </TouchableOpacity>
           <TouchableOpacity style={styles.socialCircle}>
-            <Feather name="twitter" size={24} color="#ccc" />
+            <FontAwesome name="twitter" size={24} color="#ccc" />
           </TouchableOpacity>
         </View>
 
+        {/* Sign Up Link */}
         <TouchableOpacity onPress={() => router.navigate('/register')}>
           <Text style={styles.signUpText}>You don't have an account? Sign Up</Text>
         </TouchableOpacity>
@@ -109,8 +159,8 @@ const styles = StyleSheet.create({
 
   container:{ 
     flex: 1, 
-    alignItems: "center", 
-    paddingTop: 160 
+    alignItems: "center",
+    paddingTop: 120,
   },
 
   textInput:{ 
@@ -119,39 +169,42 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent', 
     borderWidth: 0, 
     textAlign: 'left', 
-    fontSize: 16 
+    fontSize: 16,
   },
 
   logo:{ 
     width: 200, 
     height: 200, 
-    borderRadius: 
-    20 
+    borderRadius: 20 
   },
 
   inputContainer:{ 
     flexDirection: 'row', 
     alignItems: 'center', 
-    backgroundColor: '#232647c9', 
-    borderRadius: 20, 
-    height: 40, 
+    backgroundColor: '#282c4b46', 
+    borderRadius: 50, 
+    height: 45, 
     width: '75%', 
     marginTop: 10, 
-    paddingHorizontal: 10 
+    paddingHorizontal: 10,
+    borderWidth: 0.6,
+    borderColor: '#ccc',
   },
 
-  inputIcon:{ 
-    width: 24, 
-    height: 24, 
-    marginRight: 8, 
-    tintColor: '#fff' 
+  errorText: {
+    width: '75%',
+    color: '#ff6b6b',
+    marginTop: 6,
+    fontSize: 12,
+    marginLeft: 20,
   },
 
   forgotText:{ 
     color: '#ccc', 
     marginTop: 8, 
     marginBottom: 8, 
-    fontSize: 12
+    fontSize: 12,
+    textDecorationLine: 'underline'
   },
 
   buttonLogin:{ 
@@ -162,7 +215,9 @@ const styles = StyleSheet.create({
     height: 45, 
     alignItems: 'center', 
     justifyContent: 'center', 
-    backgroundColor: 'rgba(37, 34, 80, 1)'
+    backgroundColor: 'rgba(44, 42, 77, 0.8)',
+    borderWidth: 0.6,
+    borderColor: '#ccc',
   },
 
   textB:{ 
@@ -195,15 +250,19 @@ const styles = StyleSheet.create({
     width: 40, 
     height: 40, 
     borderRadius: 20, 
-    backgroundColor: '#1d1c33ff', 
+    backgroundColor: '#282c4b6b', 
     justifyContent: 'center', 
     alignItems: 'center', 
-    marginHorizontal: 4
+    marginHorizontal: 4,
+    borderWidth: 0.6,
+    borderColor: '#ccc',
   },
 
   signUpText:{ 
     color: '#ccc', 
     marginTop: 16, 
     fontSize: 12,
+    top: 5,
+    textDecorationLine: 'underline'
   }
 });
